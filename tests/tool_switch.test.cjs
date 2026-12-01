@@ -121,6 +121,8 @@ function setup(mounted = true) {
 				isKeyDown: (key) => held.has(key),
 			},
 			Mouse: {
+				getX: () => 400,
+				getY: () => 300,
 				isButtonDown: (button) => buttons.has(button),
 				setCursorPosition() {},
 			},
@@ -224,8 +226,23 @@ test("all eleven tools have real models, icons and both client/server integratio
 	assert.equal(s.catalog.toolIndex("other_model"), -1);
 });
 
+test("1.7.10 opens the wheel in the world without creating a GuiScreen adapter", () => {
+	const s = setup(true);
+	assert.equal(s.open(), null);
+	assert.equal(s.selected(), 0);
+	s.held.add("RIGHT");
+	assert.equal(s.wheel.update(s.entity, true), true);
+	assert.equal(s.selected(), 1);
+	s.wheel.update(s.entity, true);
+	assert.equal(s.selected(), 1);
+	s.held.clear();
+	assert.equal(s.wheel.update(s.entity, true), true);
+	assert.equal(s.target(), "NGTOBuilder2_Liner");
+	assert.equal(s.server.update(s.entity, s.player), true);
+});
+
 test("TAB release confirms arrow selection without pausing or changing client models", () => {
-	const s = setup(),
+	const s = setup(false),
 		screen = s.open();
 	assert.equal(screen.doesGuiPauseGame(), false);
 	assert.equal(screen.func_73868_f(), false);
@@ -251,7 +268,7 @@ test("TAB release confirms arrow selection without pausing or changing client mo
 });
 
 test("left click confirms once and input is gated in a fresh renderer until release", () => {
-	const s = setup(),
+	const s = setup(false),
 		screen = s.open();
 	screen.mouseClicked(280, 150, 1);
 	assert.equal(s.mc.currentScreen, screen);
@@ -278,7 +295,7 @@ test("left click confirms once and input is gated in a fresh renderer until rele
 
 test("Escape, dead entity and unchanged selection never send a switch", () => {
 	for (const reason of ["escape", "dead", "unchanged"]) {
-		const s = setup(),
+		const s = setup(false),
 			screen = s.open();
 		if (reason === "escape") screen.keyTyped("", "ESC");
 		else {

@@ -22,10 +22,29 @@ declare const Java: {
 let wheelActive = false;
 let wheelReleased = false;
 let wheelDisabled = false;
+let legacyWheel: (() => boolean) | null = null;
 
 /** SRBX-style TAB wheel. Only the server changes the vehicle's model. */
 export class NGTOToolWheel {
 	static update(entity: EntityVehicle, primaryPass: boolean): boolean {
+		try {
+			return this.updateWheel(entity, primaryPass);
+		} catch (error) {
+			wheelActive = false;
+			legacyWheel = null;
+			wheelReleased = true;
+			wheelDisabled = true;
+			NGTLog.debug(
+				"[NGTO Builder2 wheel] update failed: " + String(error),
+			);
+			return false;
+		}
+	}
+
+	private static updateWheel(
+		entity: EntityVehicle,
+		primaryPass: boolean,
+	): boolean {
 		const data = entity.getResourceState().getDataMap();
 		const player = MCWrapperClient.getPlayer();
 		if (
@@ -44,6 +63,7 @@ export class NGTOToolWheel {
 				),
 			);
 		}
+		if (legacyWheel) return !primaryPass || legacyWheel();
 		if (wheelActive) return true;
 		if (wheelReleased || data.getBoolean("ngtoWheelInputBlocked")) {
 			const keys = [
@@ -82,6 +102,69 @@ export class NGTOToolWheel {
 		const current = toolIndex(RTMApiCompat.getToolModel(entity));
 		if (current < 0) return false;
 		let selected = current;
+		// LaunchWrapper on 1.7.10 may hide GuiScreen from Nashorn's adapter loader.
+		if (RTMApiCompat.usesMountedToolHost()) {
+			const startX = Mouse.getX(),
+				startY = Mouse.getY();
+			let previousX = startX,
+				previousY = startY;
+			let left = Keyboard.isKeyDown(Keyboard.KEY_LEFT);
+			let right = Keyboard.isKeyDown(Keyboard.KEY_RIGHT);
+			let clicked = Mouse.isButtonDown(0);
+			legacyWheel = () => {
+				const cancel =
+					entity.isDead ||
+					mc.currentScreen !== null ||
+					data.getBoolean("isEndEdit") ||
+					Keyboard.isKeyDown(Keyboard.KEY_ESCAPE);
+				const tab = Keyboard.isKeyDown(Keyboard.KEY_TAB);
+				const click = Mouse.isButtonDown(0);
+				if (cancel || !tab || (click && !clicked)) {
+					legacyWheel = null;
+					wheelReleased = true;
+					if (!cancel && selected !== current && !isToolBusy(data))
+						NGTOBuilderUtil.sendJsonData(
+							data,
+							"ngtoToolSwitchRequest",
+							{
+								target: NGTO_TOOLS[selected].model,
+							},
+						);
+					return true;
+				}
+				clicked = click;
+				const x = Mouse.getX(),
+					y = Mouse.getY();
+				const nextLeft = Keyboard.isKeyDown(Keyboard.KEY_LEFT);
+				const nextRight = Keyboard.isKeyDown(Keyboard.KEY_RIGHT);
+				const visible = NGTOToolGui.renderWheel(
+					selected,
+					(width, height) => {
+						if (x !== previousX || y !== previousY)
+							selected = wheelIndex(
+								((x - startX) * width) / mc.displayWidth,
+								((startY - y) * height) / mc.displayHeight,
+								current,
+								wheelLayout(width, height).inner,
+							);
+						if (nextLeft && !left)
+							selected =
+								(selected + NGTO_TOOLS.length - 1) %
+								NGTO_TOOLS.length;
+						if (nextRight && !right)
+							selected = (selected + 1) % NGTO_TOOLS.length;
+						return selected;
+					},
+				);
+				previousX = x;
+				previousY = y;
+				left = nextLeft;
+				right = nextRight;
+				if (!visible) throw new Error("GUI disabled after GL error");
+				return true;
+			};
+			return legacyWheel();
+		}
 		let screen: GuiScreen = null;
 		let done = false;
 		const finish = (apply: boolean): void => {

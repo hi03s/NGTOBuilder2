@@ -1,3 +1,4 @@
+import { NGTOServerModelLookup } from "@common/assets/minecraft/scripts/ngtobuilder2/NGTOServerModelLookup";
 import { ItemMiniature } from "jp.ngt.mcte.item";
 import { TileEntityLargeRailSectionCore } from "jp.kaiz.kaizpatch.rtm.rail";
 import { NGTObject, TileEntityPlaceable } from "jp.ngt.ngtlib.block";
@@ -7,6 +8,30 @@ import { NBTTagCompound } from "net.minecraft.nbt";
 import { ResourceLocation } from "net.minecraft.util";
 
 export class RTMApiCompat {
+	static usesMountedToolHost(): boolean {
+		return true;
+	}
+	static getToolModel(entity: unknown): string {
+		return (
+			entity as jp.ngt.rtm.entity.vehicle.EntityVehicle
+		).getModelName();
+	}
+	static switchToolModel(entity: unknown, model: string): boolean {
+		const vehicle = entity as jp.ngt.rtm.entity.vehicle.EntityVehicle;
+		if (
+			!NGTOServerModelLookup.hasModel(
+				vehicle,
+				vehicle.getModelType(),
+				model,
+			)
+		)
+			return false;
+		vehicle.setModelName(model);
+		vehicle.getModelSet();
+		return true;
+	}
+
+
 	static isSectionRailCore(core: TileEntityLargeRailCore): boolean {
 		return core instanceof TileEntityLargeRailSectionCore;
 	}

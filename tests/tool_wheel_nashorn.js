@@ -105,6 +105,7 @@ var wheelSource = readFully(folder + "NGTOToolWheel.js");
 var alias = /(\w+)\.RTMApiCompat\.getToolModel/.exec(wheelSource)[1];
 this[alias] = {
 	RTMApiCompat: {
+usesMountedToolHost: function () { return false; },
 		getToolModel: function () {
 			return "NGTOBuilder2_Flat";
 		},
