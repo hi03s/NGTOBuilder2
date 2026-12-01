@@ -12,11 +12,7 @@ import {
 	BezierCurve3D,
 } from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
 import { RotatableBlockObject } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObject";
-import {
-	BlockDiffusionMode,
-	RotatableBlockObjectMapper,
-} from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectMapper";
-import { RotatableBlockObjectFactory } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectFactory";
+import { createFlatSurface, fillFlatColumns } from "./flat_generator";
 import { Entity } from "net.minecraft.entity";
 
 //#################################
@@ -34,7 +30,7 @@ NGTO BuilderやSuperRailBuilder3のような自動車モデル型のエディタ
 Version = "2.3.2";
 
 //1tickに生成するブロック数
-blockLimit = 500; //blocks/tick (10000 blocks/sec)
+blockLimit = 1000; //blocks/tick (20000 blocks/sec)
 
 //選択線の長さの上限
 bezierLengthLimit = 256;
@@ -43,7 +39,7 @@ bezierLengthLimit = 256;
 fieldWidthLimit = 256;
 
 //生成するブロックの上限
-totalBlockLimit = 300000;
+totalBlockLimit = 500000;
 
 //#################
 //##  初期化処理  ##
@@ -103,12 +99,9 @@ function onUpdate2(
 	if (receiveData) {
 		const isInitializedBuild = dataMap.getBoolean("isInitializedBuild");
 		if (!isInitializedBuild && blockSet) {
-			const surfaceY = dataMap.getInt("surfaceY") + 1;
+			const surfaceY = dataMap.getInt("surfaceY");
 			const fieldWidth = dataMap.getInt("fieldWidth");
 			const depth = dataMap.getInt("minY");
-			const interpolationMode = dataMap.getInt("interpolationMode");
-			const diffusionRate = dataMap.getInt("diffusionRate");
-			const boxWidth = fieldWidth * 2 + 1;
 			//ベジェ曲線を構築する
 			const bezierList: BezierCurve3D[] = [];
 			let totalLength = 0;
@@ -129,76 +122,55 @@ function onUpdate2(
 					`[NGTO Builder2] 幅が上限を超えています (${fieldWidth * 2 + 1} / ${fieldWidthLimit}[m])`,
 				);
 			} else {
-				//ベジェ曲線ごとにRBOを作って合成する
-				const margedRBO = new RotatableBlockObject();
-				const origin = bezierList[0].getPoint(1, 0);
-				//minYを走査して決定する
-				let minY = origin[1];
-				for (let bezierIdx = 0; bezierIdx < bezierList.length; bezierIdx++) {
-					const bezier = bezierList[bezierIdx];
-					const split = Math.max(1, Math.floor(bezier.getLength() * 2));
-					for (let idx = 0; idx <= split; idx++) {
-						const pos = bezier.getPoint(split, idx);
-						const maxY = pos[1] + surfaceY;
-						minY = Math.min(minY, pos[1] + depth, maxY);
-					}
-				}
-				//上下端を先にブロック座標化し、非整数の高さで列全体がずれないようにする
-				const minBlockY = Math.floor(minY);
-				//ベジェ曲線展開
-				for (let bezierIdx = 0; bezierIdx < bezierList.length; bezierIdx++) {
-					const bezier = bezierList[bezierIdx];
-					const split = Math.max(1, Math.floor(bezier.getLength() * 2));
-					for (let idx = 0; idx <= split; idx++) {
-						const pos = bezier.getPoint(split, idx);
-						const yaw = bezier.getYaw(split, idx);
-						const maxBlockY = Math.max(
-							Math.floor(pos[1]) + surfaceY - 1,
-							minBlockY,
-						);
-						const boxHeight = maxBlockY - minBlockY + 1;
-						const rbo = RotatableBlockObjectFactory.createBox(
-							blockSet,
-							boxWidth,
-							boxHeight,
-							1,
-						);
-						const centerX = Math.floor(boxWidth / 2) + 0.5;
-						rbo.setPivot(centerX, 0.5, 0.5);
-						rbo.rotate(-yaw, 0, 0);
-						rbo.movePivotToBase();
-						rbo.offset(
-							Math.floor(pos[0]) - Math.floor(origin[0]),
-							minBlockY - Math.floor(origin[1]),
-							Math.floor(pos[2]) - Math.floor(origin[2]),
-						);
-						margedRBO.merge(rbo);
-					}
-				}
-				if (margedRBO.blockSetList.length > totalBlockLimit) {
+				const surface = createFlatSurface(
+					bezierList,
+					fieldWidth,
+					surfaceY,
+					depth,
+				);
+				const filled = fillFlatColumns(surface, totalBlockLimit);
+				if (filled.exceeded) {
 					RTMApiCompat.sendChatMessage(
 						hostPlayer,
-						`[NGTO Builder2] ブロック数が上限を超えています (${margedRBO.blockSetList.length} / ${totalBlockLimit}[blocks])`,
+						"[NGTO Builder2] ブロック数が上限を超えています (" +
+							filled.blockCount +
+							" / " +
+							totalBlockLimit +
+							"[blocks])",
 					);
 				} else {
-					RotatableBlockObjectMapper.applyDiffusionSelf(
-						margedRBO,
-						BlockDiffusionMode.get(interpolationMode).withRate(
-							diffusionRate / 100,
-						),
-					);
-					RotatableBlockObjectMapper.toBlockCoordSelf(margedRBO);
-					builder.addFromRotatableBlockObjectAt(
-						entity,
-						RotatableBlockObjectMapper.toBlockPlacements(
-							margedRBO,
-							origin[0],
-							origin[1],
-							origin[2],
-						),
-					);
+					// Rotate directional materials once per box, rather than once per block.
+					const materials: { [yaw: string]: RotatableBlockObject } =
+						{};
+					for (let i = 0; i < filled.columns.length; i++) {
+						const column = filled.columns[i];
+						const key = String(column.yaw);
+						let material = materials[key];
+						if (!material) {
+							material = RotatableBlockObject.createFromPosList(
+								[[0, 0, 0]],
+								blockSet,
+							);
+							material.rotate(column.yaw, 0, 0);
+							materials[key] = material;
+						}
+						const rotated = material.blockSetList[0];
+						for (let y = surface.baseY; y <= column.topY; y++)
+							builder.add(
+								entity,
+								rotated.blockSet,
+								column.x,
+								y,
+								column.z,
+								rotated.yaw,
+							);
+					}
 					UndoManager.backupFromBlockBuilder(entity, builder);
-					dataMap.setBoolean("canUndo", UndoManager.canUndo(entity), 1);
+					dataMap.setBoolean(
+						"canUndo",
+						UndoManager.canUndo(entity),
+						1,
+					);
 				}
 			}
 			dataMap.setBoolean("isInitializedBuild", true, 1);
@@ -213,7 +185,10 @@ function onUpdate2(
 		builder.doBuild(entity, blockLimit);
 		//生成完了の処理
 		if (builder.isFinished(entity)) {
-			RTMApiCompat.sendChatMessage(hostPlayer, `[NGTO Builder2] 生成終了`);
+			RTMApiCompat.sendChatMessage(
+				hostPlayer,
+				`[NGTO Builder2] 生成終了`,
+			);
 			builder.clear(entity);
 			dataMap.setBoolean("isInitializedBuild", false, 1);
 			dataMap.setBoolean("isBuilding", false, 1);

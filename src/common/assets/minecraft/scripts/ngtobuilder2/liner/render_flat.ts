@@ -6,10 +6,7 @@ import { ModelObject, Parts, VehiclePartsRenderer } from "jp.ngt.rtm.render";
 import { ICommandSender } from "net.minecraft.command";
 import { EntityPlayer } from "net.minecraft.entity.player";
 import { Keyboard, Mouse } from "org.lwjgl.input";
-import {
-	NGTOBuilderUtilClient,
-	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
+import { NGTOBuilderUtilClient } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
 import { PositionCollector } from "../../lib_hi03toolkit_1_0/lib_PositionCollector";
 import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
 import { GL11 } from "org.lwjgl.opengl";
@@ -19,16 +16,15 @@ import { Quaternion } from "../../lib_hi03toolkit_1_0/lib_Quaternion";
 import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
 import { RailMapCollector } from "../../lib_hi03toolkit_1_0/lib_RailMapCollector";
 import { BezierCollector } from "../../lib_hi03toolkit_1_0/lib_BezierCollector";
-import { RotatableBlockObject } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObject";
-import {
-	BlockDiffusionMode,
-	RotatableBlockObjectMapper,
-} from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectMapper";
 import { BezierControlPoints } from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
 import { ReceiveData_liner } from "./server_liner";
-import { RotatableBlockObjectFactory } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectFactory";
-import { BlockSet } from "jp.ngt.ngtlib.block";
-import { Blocks } from "net.minecraft.init";
+import {
+	createFlatSurface,
+	flatPreviewTriangles,
+	FlatTriangle,
+} from "./flat_generator";
+import { NGTTessellator } from "jp.ngt.ngtlib.renderer";
+import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompatClient";
 import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
 declare const renderer: VehiclePartsRenderer;
 
@@ -47,10 +43,15 @@ function init(par1: ModelSetVehicle, par2: ModelObject): void {
 
 	//ーー共通ーー
 	keyManager.setOptionKey(Keyboard.KEY_LCONTROL); //オプションキー
-	keyManager.register("showHelp", Keyboard.KEY_H, false, `ヘルプを表示`);//テンプレート文字列で文字化け解消
+	keyManager.register("showHelp", Keyboard.KEY_H, false, `ヘルプを表示`); //テンプレート文字列で文字化け解消
 	keyManager.register("endEdit", Keyboard.KEY_Q, false, `ツールを終了`);
 	keyManager.register("build", Keyboard.KEY_RETURN, false, `生成する`);
-	keyManager.register("cancelBuild", Keyboard.KEY_BACK, true, `生成を中止する`);
+	keyManager.register(
+		"cancelBuild",
+		Keyboard.KEY_BACK,
+		true,
+		`生成を中止する`,
+	);
 	keyManager.register("undo", Keyboard.KEY_Z, true, `Undo`);
 	//ーーカーソル操作ーー
 	keyManager.register(
@@ -119,7 +120,7 @@ function init(par1: ModelSetVehicle, par2: ModelObject): void {
 	railMapCollector = new RailMapCollector();
 	bezierCollector = new BezierCollector();
 	quaternionManager = new HashMap();
-	posListCache = new HashMap();
+	surfaceCache = new HashMap();
 	initParts();
 }
 var keyManager: InputManager;
@@ -127,7 +128,7 @@ var Version: string;
 var posCollector: PositionCollector;
 var railMapCollector: RailMapCollector;
 var quaternionManager: HashMap<Entity, Quaternion>;
-var posListCache: HashMap<string, Pos[]>;
+var surfaceCache: HashMap<Entity, [string, FlatTriangle[]]>;
 var bezierCollector: BezierCollector;
 
 function keyInput(
@@ -149,11 +150,6 @@ function keyInput(
 		quaternion = new Quaternion();
 		quaternionManager.put(entity, quaternion);
 	}
-	let diffusionRate = dataMap.getInt("diffusionRate");
-	if (diffusionRate === 0) {
-		diffusionRate = 20;
-		dataMap.setInt("diffusionRate", diffusionRate, 1);
-	}
 	let fieldWidth = dataMap.getInt("fieldWidth");
 	if (fieldWidth === 0) {
 		fieldWidth = 10;
@@ -165,37 +161,41 @@ function keyInput(
 		//ーー共通ーー
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("endEdit"));
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("build"));
-		NGTLog.sendChatMessage(sender, keyManager.getDescription("cancelBuild"));
+		NGTLog.sendChatMessage(
+			sender,
+			keyManager.getDescription("cancelBuild"),
+		);
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("undo"));
 		//ーーカーソル操作ーー
 		NGTLog.sendChatMessage(sender, `---カーソル操作---`);
 		NGTLog.sendChatMessage(sender, `[右クリック] 座標を選択/レールを選択`);
 		NGTLog.sendChatMessage(sender, `[左クリック] 最後の選択を解除`);
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("selectYUp"));
-		NGTLog.sendChatMessage(sender, keyManager.getDescription("selectYDown"));
-		NGTLog.sendChatMessage(sender, keyManager.getDescription("resetSelected"));
-		NGTLog.sendChatMessage(sender, keyManager.getDescription("resetSelectY"));
-		NGTLog.sendChatMessage(sender, keyManager.getDescription("adjustSelectY"));
-		//ーー機能ーー
-		NGTLog.sendChatMessage(sender, `---機能---`);
 		NGTLog.sendChatMessage(
 			sender,
-			`[${Keyboard.getKeyName(keyManager.getOptionKeyCode())} + ホイールクリック] 補間モード切り替え`,
+			keyManager.getDescription("selectYDown"),
 		);
 		NGTLog.sendChatMessage(
 			sender,
-			`[${Keyboard.getKeyName(keyManager.getOptionKeyCode())} + マウスホイール上] 補間の拡散量を増やす`,
+			keyManager.getDescription("resetSelected"),
 		);
 		NGTLog.sendChatMessage(
 			sender,
-			`[${Keyboard.getKeyName(keyManager.getOptionKeyCode())} + マウスホイール下] 補間の拡散量を減らす`,
+			keyManager.getDescription("resetSelectY"),
+		);
+		NGTLog.sendChatMessage(
+			sender,
+			keyManager.getDescription("adjustSelectY"),
 		);
 		//ーー地形操作ーー
 		NGTLog.sendChatMessage(sender, `---地形操作---`);
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("widthUp"));
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("widthDown"));
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("surfaceYUp"));
-		NGTLog.sendChatMessage(sender, keyManager.getDescription("surfaceYDown"));
+		NGTLog.sendChatMessage(
+			sender,
+			keyManager.getDescription("surfaceYDown"),
+		);
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("minYUp"));
 		NGTLog.sendChatMessage(sender, keyManager.getDescription("minYDown"));
 		NGTLog.sendChatMessage(
@@ -350,7 +350,8 @@ function keyInput(
 	if (keyManager.pressed("adjustSelectY")) {
 		if (lookingPos && posCollector.size(entity) > 0) {
 			const lastPos = posCollector.getLastPos(entity);
-			if (lastPos) dataMap.setInt("offsetY", lastPos[1] - lookingPos.blockY, 1);
+			if (lastPos)
+				dataMap.setInt("offsetY", lastPos[1] - lookingPos.blockY, 1);
 		}
 	}
 
@@ -363,41 +364,6 @@ function keyInput(
 		dataMap.setInt("fieldWidth", 10, 1);
 		dataMap.setInt("minY", -1, 1);
 		dataMap.setInt("offsetY", 0, 1);
-	}
-
-	//補間モード切り替え
-	const isMiddleClick = Mouse.isButtonDown(2);
-	const prevMiddleClick = dataMap.getBoolean("prevMiddleClick");
-	if (isMiddleClick !== prevMiddleClick)
-		dataMap.setBoolean("prevMiddleClick", isMiddleClick, 0);
-	if (keyManager.downOptionKey() && isMiddleClick && !prevMiddleClick) {
-		const interpolationMode = dataMap.getInt("interpolationMode");
-		const nextModeId = BlockDiffusionMode.next(interpolationMode);
-		dataMap.setInt("interpolationMode", nextModeId, 1);
-		NGTLog.sendChatMessage(
-			sender,
-			`[NGTO Builder2] 補間モード: ${BlockDiffusionMode.get(nextModeId).displayName}`,
-		);
-	}
-
-	//補間の拡散量を変更
-	const mouseWheel = Mouse.getDWheel();
-	if (keyManager.downOptionKey()) {
-		if (mouseWheel > 0) {
-			diffusionRate = diffusionRate + 5;
-			dataMap.setInt("diffusionRate", diffusionRate, 1);
-			NGTLog.sendChatMessage(
-				sender,
-				`[NGTO Builder2] 補間の拡散量: ${diffusionRate / 100}[m]`,
-			);
-		} else if (mouseWheel < 0) {
-			diffusionRate = diffusionRate - 5;
-			dataMap.setInt("diffusionRate", diffusionRate, 1);
-			NGTLog.sendChatMessage(
-				sender,
-				`[NGTO Builder2] 補間の拡散量: ${diffusionRate / 100}[m]`,
-			);
-		}
 	}
 
 	//地表の幅を拡大する
@@ -438,7 +404,6 @@ function keyInput(
 let body: Parts;
 let point: Parts;
 let selected: Parts;
-let placeBlockFrame: Parts;
 let selectedLine: Parts;
 let lookingLine: Parts;
 let selectedLineArrow: Parts;
@@ -451,12 +416,13 @@ function initParts(): void {
 	body = renderer.registerParts(new Parts("body"));
 	point = renderer.registerParts(new Parts("point"));
 	selected = renderer.registerParts(new Parts("selected"));
-	placeBlockFrame = renderer.registerParts(new Parts("placeBlockFrame"));
 	selectedLine = renderer.registerParts(new Parts("selectedLine"));
 	lookingLine = renderer.registerParts(new Parts("lookingLine"));
 	selectedLineArrow = renderer.registerParts(new Parts("selectedLineArrow"));
 	lookingLineArrow = renderer.registerParts(new Parts("lookingLineArrow"));
-	selectedLineArrowF = renderer.registerParts(new Parts("selectedLineArrowF"));
+	selectedLineArrowF = renderer.registerParts(
+		new Parts("selectedLineArrowF"),
+	);
 	lookingLineArrowF = renderer.registerParts(new Parts("lookingLineArrowF"));
 }
 
@@ -532,7 +498,11 @@ function renderForToolUser(
 			GL11.glTranslatef(-posX, -posY, -posZ);
 			GL11.glDisable(GL11.GL_DEPTH_TEST);
 			GL11.glEnable(GL11.GL_CULL_FACE);
-			NGTOBuilderUtilClient.renderBezierStatic(renderer, selectedLine, bezier);
+			NGTOBuilderUtilClient.renderBezierStatic(
+				renderer,
+				selectedLine,
+				bezier,
+			);
 			NGTOBuilderUtilClient.renderBezierStatic(
 				renderer,
 				selectedLineArrow,
@@ -541,7 +511,11 @@ function renderForToolUser(
 			);
 			GL11.glEnable(GL11.GL_DEPTH_TEST);
 			if (!cullEnabled) GL11.glDisable(GL11.GL_CULL_FACE);
-			NGTOBuilderUtilClient.renderBezierStatic(renderer, selectedLine, bezier);
+			NGTOBuilderUtilClient.renderBezierStatic(
+				renderer,
+				selectedLine,
+				bezier,
+			);
 			NGTOBuilderUtilClient.renderBezierStatic(
 				renderer,
 				selectedLineArrow,
@@ -567,119 +541,41 @@ function renderForToolUser(
 		GL11.glPopMatrix();
 	}
 
-	//ブロックフレーム表示
-	const surfaceY = dataMap.getInt("surfaceY") + 1;
-	const fieldWidth = dataMap.getInt("fieldWidth");
-	const depth = dataMap.getInt("minY");
-	const interpolationMode = dataMap.getInt("interpolationMode");
-	const diffusionRate = dataMap.getInt("diffusionRate");
+	// Shared coarse geometry: no block enumeration on the client.
 	if (bezierCollector.size(entity) > 0) {
-		const hash =
-			String(entity.getEntityId()) +
-			"|" +
-			String(interpolationMode) +
-			"|" +
-			String(diffusionRate) +
-			"|" +
+		const surfaceY = dataMap.getInt("surfaceY");
+		const fieldWidth = dataMap.getInt("fieldWidth");
+		const depth = dataMap.getInt("minY");
+		const key =
 			bezierCollector.getCacheKey(entity) +
 			"|" +
-			String(surfaceY) +
+			surfaceY +
 			"|" +
-			String(fieldWidth) +
+			fieldWidth +
 			"|" +
-			String(depth);
-		let posList: Pos[] = posListCache.get(hash);
-		if (!posList || posList.length === 0) {
-			//ベジェ曲線ごとにRBOを作って合成する
-			const margedRBO = new RotatableBlockObject();
-			const bezierList = bezierCollector.getAll(entity);
-			const origin = bezierList[0].getPoint(1, 0);
-			//minYを走査して決定する
-			let minY = origin[1];
-			for (let bezierIdx = 0; bezierIdx < bezierList.length; bezierIdx++) {
-				const bezier = bezierList[bezierIdx];
-				const split = Math.max(1, Math.floor(bezier.getLength() * 2));
-				for (let idx = 0; idx <= split; idx++) {
-					const pos = bezier.getPoint(split, idx);
-					const maxY = pos[1] + surfaceY;
-					minY = Math.min(minY, pos[1] + depth, maxY);
-				}
-			}
-			//上下端を先にブロック座標化し、非整数の高さで列全体がずれないようにする
-			const minBlockY = Math.floor(minY);
-			//ベジェ曲線展開
-			const boxWidth = fieldWidth * 2 + 1;
-			const isHuge = boxWidth > 40;
-			for (let bezierIdx = 0; bezierIdx < bezierList.length; bezierIdx++) {
-				const bezier = bezierList[bezierIdx];
-				const split = Math.max(1, Math.floor(bezier.getLength() * 2));
-				for (let idx = 0; idx <= split; idx++) {
-					const isEdge = idx === 0 || idx === split;
-					const pos = bezier.getPoint(split, idx);
-					const yaw = bezier.getYaw(split, idx);
-					const maxBlockY = Math.max(
-						Math.floor(pos[1]) + surfaceY - 1,
-						minBlockY,
-					);
-					const boxHeight = maxBlockY - minBlockY + 1;
-					//const rbo = RotatableBlockObjectFactory.createBox(new BlockSet(RTMApiCompat.getBlockStone(), 0), boxWidth, boxHeight, 1);
-					const rbo = new RotatableBlockObject();
-					const topRBO = isHuge
-						? RotatableBlockObjectFactory.createSideWalls(
-							new BlockSet(RTMApiCompat.getBlockStone(), 0),
-							boxWidth,
-							1,
-						)
-						: RotatableBlockObjectFactory.createBox(
-							new BlockSet(RTMApiCompat.getBlockStone(), 0),
-							boxWidth,
-							1,
-							1,
-						);
-					topRBO.offset(0, boxHeight - 1, 0);
-					const bottomRBO = RotatableBlockObjectFactory.createSideWalls(
-						new BlockSet(RTMApiCompat.getBlockStone(), 0),
-						boxWidth,
-						isEdge ? boxHeight : 1,
-					);
-					rbo.merge(topRBO).merge(bottomRBO);
-					const centerX = Math.floor(boxWidth / 2) + 0.5;
-					rbo.setPivot(centerX, 0.5, 0.5);
-					rbo.rotate(-yaw, 0, 0);
-					rbo.movePivotToBase();
-					rbo.offset(
-						Math.floor(pos[0]) - Math.floor(origin[0]),
-						minBlockY - Math.floor(origin[1]),
-						Math.floor(pos[2]) - Math.floor(origin[2]),
-					);
-					margedRBO.merge(rbo);
-				}
-			}
-			RotatableBlockObjectMapper.applyDiffusionSelf(
-				margedRBO,
-				BlockDiffusionMode.get(interpolationMode).withRate(diffusionRate / 100),
+			depth;
+		const cached = surfaceCache.get(entity);
+		let mesh: FlatTriangle[];
+		if (cached && cached[0] === key) mesh = cached[1];
+		else {
+			mesh = flatPreviewTriangles(
+				createFlatSurface(
+					bezierCollector.getAll(entity),
+					fieldWidth,
+					surfaceY,
+					depth,
+				),
 			);
-			RotatableBlockObjectMapper.toBlockCoordSelf(margedRBO);
-			posList = RotatableBlockObjectMapper.getPosList(
-				margedRBO,
-				origin[0],
-				origin[1],
-				origin[2],
-			);
-			posListCache.put(hash, posList);
+			surfaceCache.put(entity, [key, mesh]);
 		}
-		//描画
-		GL11.glPushMatrix();
-		GL11.glTranslatef(-posX + 0.5, -posY + 0.5, -posZ + 0.5);
-		NGTOBuilderUtilClient.renderPosListStatic(
-			renderer,
-			placeBlockFrame,
-			entity,
-			posList,
-			true,
+		renderFlatSurface(
+			mesh,
+			posX,
+			posY,
+			posZ,
+			dataMap.getBoolean("isBuilding"),
 		);
-		GL11.glPopMatrix();
-	}
+	} else surfaceCache.remove(entity);
 
 	//ハイライト描画 テクスチャが壊れるためこれ以降では通常描画しない
 	if (railMapCollector.size(entity) > 0) {
@@ -692,7 +588,12 @@ function renderForToolUser(
 		for (let rmIdx = 0; rmIdx < railMapList.length; rmIdx++) {
 			const rm = railMapList[rmIdx];
 			const isReverse = dirList[rmIdx];
-			NGTOBuilderUtilClient.renderRailMapHighlight(entity, rm, "#20d3ff", 0.3);
+			NGTOBuilderUtilClient.renderRailMapHighlight(
+				entity,
+				rm,
+				"#20d3ff",
+				0.3,
+			);
 			if (isReverse)
 				NGTOBuilderUtilClient.renderRailMapStatic(
 					renderer,
@@ -791,6 +692,66 @@ function renderForToolUser(
 }
 
 //他のプレイヤーに描画する
+function renderFlatSurface(
+	mesh: FlatTriangle[],
+	posX: number,
+	posY: number,
+	posZ: number,
+	transparent: boolean,
+): void {
+	if (mesh.length === 0) return;
+	GL11.glPushAttrib(
+		GL11.GL_ENABLE_BIT |
+			GL11.GL_COLOR_BUFFER_BIT |
+			GL11.GL_DEPTH_BUFFER_BIT |
+			GL11.GL_CURRENT_BIT |
+			GL11.GL_TEXTURE_BIT,
+	);
+	const uv = RTMApiCompatClient.getGrassTextureUV();
+	RTMApiCompatClient.bindBlockTexture(renderer);
+	GL11.glPushMatrix();
+	GL11.glTranslatef(-posX, -posY, -posZ);
+	GL11.glEnable(GL11.GL_TEXTURE_2D);
+	GL11.glDisable(GL11.GL_LIGHTING);
+	if (transparent) {
+		GL11.glEnable(GL11.GL_BLEND);
+		GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+	} else GL11.glDisable(GL11.GL_BLEND);
+	GL11.glDisable(GL11.GL_CULL_FACE);
+	GL11.glDepthMask(true);
+	const tessellator = NGTTessellator.instance;
+	tessellator.startDrawing(GL11.GL_TRIANGLES);
+	if (transparent) tessellator.setColorRGBA_F(0.65, 0.9, 0.55, 0.5);
+	else tessellator.setColorOpaque_F(0.65, 0.9, 0.55);
+	for (let i = 0; i < mesh.length; i++) {
+		const triangle = mesh[i];
+		tessellator.addVertexWithUV(
+			triangle[0][0],
+			triangle[0][1],
+			triangle[0][2],
+			uv[0],
+			uv[1],
+		);
+		tessellator.addVertexWithUV(
+			triangle[1][0],
+			triangle[1][1],
+			triangle[1][2],
+			uv[2],
+			uv[1],
+		);
+		tessellator.addVertexWithUV(
+			triangle[2][0],
+			triangle[2][1],
+			triangle[2][2],
+			uv[2],
+			uv[3],
+		);
+	}
+	tessellator.draw();
+	GL11.glPopMatrix();
+	GL11.glPopAttrib();
+}
+
 function renderForOtherUser(
 	entity: EntityVehicle,
 	pass: number,
@@ -818,7 +779,10 @@ function render(entity: EntityVehicle, pass: number, par3: number): void {
 	const player = MCWrapperClient.getPlayer();
 	const hostPlayerEntityId = dataMap.getString("hostPlayerEntityId");
 	let hostPlayer = null;
-	if (hostPlayerEntityId !== "") hostPlayer = world.getEntityByID(Number(hostPlayerEntityId)) as unknown as EntityPlayer;
+	if (hostPlayerEntityId !== "")
+		hostPlayer = world.getEntityByID(
+			Number(hostPlayerEntityId),
+		) as unknown as EntityPlayer;
 	const prevIsLeftClick = dataMap.getBoolean("prevIsLeftClick");
 	const prevIsRightClick = dataMap.getBoolean("prevIsRightClick");
 	if (hostPlayer === null) {
@@ -835,10 +799,16 @@ function render(entity: EntityVehicle, pass: number, par3: number): void {
 	const isVersionChecked = dataMap.getBoolean("isVersionChecked");
 	RTMApiCompat.doFollowing(entity, hostPlayer); //1.12用
 	if (hostPlayer && hostPlayer === player) {
-		if (isLeftClick !== prevIsLeftClick) dataMap.setBoolean("prevIsLeftClick", isLeftClick, 0);
-		if (isRightClick !== prevIsRightClick) dataMap.setBoolean("prevIsRightClick", isRightClick, 0);
+		if (isLeftClick !== prevIsLeftClick)
+			dataMap.setBoolean("prevIsLeftClick", isLeftClick, 0);
+		if (isRightClick !== prevIsRightClick)
+			dataMap.setBoolean("prevIsRightClick", isRightClick, 0);
 		if (renderer.currentMatId === 0 && pass === 0) keyManager.update();
-		if (VERSIONS_server !== "" && VERSIONS_server != Version && !isVersionChecked) {
+		if (
+			VERSIONS_server !== "" &&
+			VERSIONS_server != Version &&
+			!isVersionChecked
+		) {
 			dataMap.setBoolean("isVersionChecked", true, 0);
 			NGTLog.sendChatMessage(sender, `§cVersions don't match!`);
 			NGTLog.sendChatMessage(sender, `§cClient: ${Version}`);
@@ -847,9 +817,19 @@ function render(entity: EntityVehicle, pass: number, par3: number): void {
 		const showHelpMessage = dataMap.getBoolean("showHelpMessage");
 		if (!showHelpMessage) {
 			dataMap.setBoolean("showHelpMessage", true, 0);
-			NGTLog.sendChatMessage(sender, keyManager.getDescription("showHelp"));
+			NGTLog.sendChatMessage(
+				sender,
+				keyManager.getDescription("showHelp"),
+			);
 		}
-		if (!isOpenGUI && pass === 0 && renderer.currentMatId === 0) keyInput(hostPlayer, entity, par3, !prevIsRightClick && isRightClick, !prevIsLeftClick && isLeftClick);
+		if (!isOpenGUI && pass === 0 && renderer.currentMatId === 0)
+			keyInput(
+				hostPlayer,
+				entity,
+				par3,
+				!prevIsRightClick && isRightClick,
+				!prevIsLeftClick && isLeftClick,
+			);
 		renderForToolUser(entity, pass, par3);
 	}
 }

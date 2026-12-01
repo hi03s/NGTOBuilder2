@@ -43,7 +43,7 @@ type SmoothColumn = {
 };
 
 let builder: BlockBuilder;
-const BUILD_LIMIT = 5000;
+const BUILD_LIMIT = 1000; // 20000 blocks/sec at 20 TPS
 const DEFAULT_RADIUS = 16;
 const DEFAULT_DENSITY = 30;
 const DEFAULT_MAX_THICKNESS = 2;

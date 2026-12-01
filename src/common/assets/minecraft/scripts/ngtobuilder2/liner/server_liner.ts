@@ -60,7 +60,7 @@ function init(entity: EntityVehicle, scriptExecuter: ScriptExecuter): void {
 	} else builder.clear(entity);
 
 	//1tickに生成するブロック数
-	blockLimit = 500; //blocks/tick (10000 blocks/sec)
+	blockLimit = 1000; //blocks/tick (20000 blocks/sec)
 
 	//dataMapのリセット
 	dataMap.setBoolean("buildComplete", false, 1);

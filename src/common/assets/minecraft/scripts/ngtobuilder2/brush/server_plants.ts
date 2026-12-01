@@ -40,7 +40,7 @@ export type BrushPlantsRequest = {
 };
 
 let builder: BlockBuilder;
-const BUILD_LIMIT = 5000;
+const BUILD_LIMIT = 1000; // 20000 blocks/sec at 20 TPS
 const DEFAULT_RADIUS = 16;
 const DEFAULT_DENSITY = 10;
 const BRUSH_SETTINGS_VERSION = 1;

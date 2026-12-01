@@ -42,6 +42,12 @@ The author is not responsible for any damage or loss caused by using this pack.
 線路/座標を指定して広い地面を生成します<br>
 Generates a wide ground surface by specifying routes or coordinates.
 
+約4m間隔の断面を結ぶ箱形状を作り、各XZ列の上端から共通の底面Yまで埋めます。
+重なった部分は高い上端を採用します。プレビューはブロック枠ではなく簡易面表示です。
+地面設置の生成上限は50万ブロックです。
+
+全ツールの生成・Undo速度は1,000ブロック/tick（20TPS時に毎秒2万ブロック）です。
+
 ### ● ライン設置
 
 線路/座標を指定してワールド上に手持ちのミニチュアブロックを生成します<br>
@@ -127,7 +133,7 @@ AppleExtendedはSRBXと同じv2.5.3をスキャンし、`applelib`の検出で�
 ```sh
 pnpm gen
 pnpm build
-node --test tests/rail_selection.test.cjs
+node --test tests/*.test.cjs
 pnpm zip
 ```
 

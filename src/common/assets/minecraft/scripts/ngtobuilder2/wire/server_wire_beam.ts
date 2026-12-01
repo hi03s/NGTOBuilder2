@@ -32,7 +32,7 @@ function init(entity: EntityVehicle, scriptExecuter: ScriptExecuter): void {
 
 	dataMap.setBoolean("isInitializedServer", true, 1);
 
-	blockLimit = 500;
+	blockLimit = 1000;
 
 	dataMap.setBoolean("buildComplete", false, 1);
 	dataMap.setBoolean("isInitializedBuild", false, 1);
