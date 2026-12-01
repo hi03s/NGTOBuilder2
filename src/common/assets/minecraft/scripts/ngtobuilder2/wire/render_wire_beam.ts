@@ -32,7 +32,7 @@ declare const renderer: VehiclePartsRenderer;
 function init(par1: ModelSetVehicle, par2: ModelObject): void {
 	keyManager = new InputManager();
 
-	Version = "2.3.2";
+	Version = "2.4.0";
 
 	//ーー共通ーー
 	keyManager.setOptionKey(Keyboard.KEY_LCONTROL);

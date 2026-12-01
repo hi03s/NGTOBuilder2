@@ -11,7 +11,7 @@ import { BlockBuilder } from "../../lib_ngtobuilder2/lib_BlockBuilder";
 import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 import { UndoManager } from "../../lib_ngtobuilder2/lib_UndoManager";
 
-Version = "2.3.2";
+Version = "2.4.0";
 
 export type BrushSnowfallRequest = {
 	id: number;

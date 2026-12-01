@@ -15,7 +15,7 @@ import {
 	RidgeNode,
 } from "./mountain_generator";
 
-Version = "2.3.2";
+Version = "2.4.0";
 blockLimit = 1000;
 ridgeWidthLimit = 128;
 ridgeHeightLimit = 128;

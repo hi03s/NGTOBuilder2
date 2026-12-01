@@ -22,7 +22,7 @@ import { Entity } from "net.minecraft.entity";
 
 //##  NGTO Builder2 ワイヤー式ビーム専用設置ツール  ##
 
-Version = "2.3.2";
+Version = "2.4.0";
 
 let blockLimit: number;
 

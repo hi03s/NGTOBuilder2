@@ -28,7 +28,7 @@ NGTO BuilderやSuperRailBuilder3のような自動車モデル型のエディタ
 
 //バージョンチェック
 //クライアント側とバージョンチェックを行います ※一致していなくても利用自体はできます
-Version = "2.3.2";
+Version = "2.4.0";
 
 //1tickに生成するブロック数
 blockLimit = 1000; //blocks/tick (20000 blocks/sec)
