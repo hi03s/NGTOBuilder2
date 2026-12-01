@@ -2,6 +2,7 @@
 // node -e "require('fs').mkdirSync('artifacts/tool-wheel-tests',{recursive:true})"
 // javac -d artifacts/tool-wheel-tests tests/NGTOToolWheelScreenFixture.java
 // jjs -cp artifacts/tool-wheel-tests -scripting tests/tool_wheel_nashorn.js
+var RTMCore = { VERSION: "2.4.24" };
 var GuiScreen = Java.type("NGTOToolWheelScreenFixture");
 var values = { hostPlayerEntityId: "7" },
 	held = { 15: true },

@@ -1,3 +1,4 @@
+import { RTMCore } from "jp.ngt.rtm";
 import { EntityVehicle } from "jp.ngt.rtm.entity.vehicle";
 import { NGTLog } from "jp.ngt.ngtlib.io";
 import { NGTUtilClient, MCWrapperClient } from "jp.ngt.ngtlib.util";
@@ -22,20 +23,26 @@ declare const Java: {
 let wheelActive = false;
 let wheelReleased = false;
 let wheelDisabled = false;
+let closeLegacyScreen: (() => void) | null = null;
 let legacyWheel: (() => boolean) | null = null;
 
 /** SRBX-style TAB wheel. Only the server changes the vehicle's model. */
 export class NGTOToolWheel {
 	static update(entity: EntityVehicle, primaryPass: boolean): boolean {
 		try {
-			return this.updateWheel(entity, primaryPass);
+			return NGTOToolWheel.updateWheel(entity, primaryPass);
 		} catch (error) {
+			const details = error as { stack?: string } | null;
+			if (closeLegacyScreen) closeLegacyScreen();
 			wheelActive = false;
 			legacyWheel = null;
 			wheelReleased = true;
 			wheelDisabled = true;
 			NGTLog.debug(
-				"[NGTO Builder2 wheel] update failed: " + String(error),
+				"[NGTO Builder2 wheel] update failed: " +
+					String(error) +
+					" " +
+					(details && details.stack ? String(details.stack) : ""),
 			);
 			return false;
 		}
@@ -54,15 +61,6 @@ export class NGTOToolWheel {
 		)
 			return false;
 		const mc = NGTUtilClient.getMinecraft();
-		if (primaryPass && !data.getBoolean("ngtoWheelHelpShown")) {
-			data.setBoolean("ngtoWheelHelpShown", true, 0);
-			NGTLog.sendChatMessage(
-				player as unknown as ICommandSender,
-				toolText(
-					"5b 54 41 42 9577 62bc 3057 5d 20 30c4 30fc 30eb 5207 308a 66ff 3048 ff08 30de 30a6 30b9 30fb 2190 2192 3067 9078 629e 3001 54 41 42 3092 96e2 3059 2f 5de6 30af 30ea 30c3 30af 3067 6c7a 5b9a 3001 45 73 63 3067 53d6 6d88 ff09",
-				),
-			);
-		}
 		if (legacyWheel) return !primaryPass || legacyWheel();
 		if (wheelActive) return true;
 		if (wheelReleased || data.getBoolean("ngtoWheelInputBlocked")) {
@@ -99,11 +97,35 @@ export class NGTOToolWheel {
 			);
 			return true;
 		}
-		const current = toolIndex(RTMApiCompat.getToolModel(entity));
+		const legacy =
+			String(RTMCore.VERSION).indexOf("1.7.10") >= 0 ||
+			String(RTMCore.VERSION).indexOf("KaizPatch") >= 0;
+		const current = toolIndex(
+			legacy
+				? (
+						entity as unknown as { getModelName(): string }
+					).getModelName()
+				: RTMApiCompat.getToolModel(entity),
+		);
 		if (current < 0) return false;
 		let selected = current;
 		// LaunchWrapper on 1.7.10 may hide GuiScreen from Nashorn's adapter loader.
-		if (RTMApiCompat.usesMountedToolHost()) {
+		if (legacy) {
+			// GuiScreen is concrete on 1.7.10 and abstract on 1.12.2.
+			const LegacyScreen = GuiScreen as unknown as new () => GuiScreen;
+			const focusScreen = new LegacyScreen();
+			closeLegacyScreen = () => {
+				closeLegacyScreen = null;
+				if (mc.currentScreen === focusScreen) {
+					mc.displayGuiScreen(null as GuiScreen);
+					mc.setIngameFocus();
+				}
+			};
+			mc.displayGuiScreen(focusScreen);
+			Mouse.setCursorPosition(
+				Math.floor(mc.displayWidth / 2),
+				Math.floor(mc.displayHeight / 2),
+			);
 			const startX = Mouse.getX(),
 				startY = Mouse.getY();
 			let previousX = startX,
@@ -114,13 +136,14 @@ export class NGTOToolWheel {
 			legacyWheel = () => {
 				const cancel =
 					entity.isDead ||
-					mc.currentScreen !== null ||
+					mc.currentScreen !== focusScreen ||
 					data.getBoolean("isEndEdit") ||
 					Keyboard.isKeyDown(Keyboard.KEY_ESCAPE);
 				const tab = Keyboard.isKeyDown(Keyboard.KEY_TAB);
 				const click = Mouse.isButtonDown(0);
 				if (cancel || !tab || (click && !clicked)) {
 					legacyWheel = null;
+					if (closeLegacyScreen) closeLegacyScreen();
 					wheelReleased = true;
 					if (!cancel && selected !== current && !isToolBusy(data))
 						NGTOBuilderUtil.sendJsonData(

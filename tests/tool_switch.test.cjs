@@ -38,7 +38,7 @@ function load(file, modules = {}, resolver) {
 	vm.runInContext(output, context);
 	return { context, exports: context.exports };
 }
-function setup(mounted = true) {
+function setup(mounted = true, version = mounted ? "1.7.10.46" : "2.4.24") {
 	const values = { hostPlayerEntityId: "7" },
 		held = new Set(),
 		buttons = new Set(),
@@ -60,6 +60,7 @@ function setup(mounted = true) {
 	const entity = {
 		getResourceState: () => ({ getDataMap: () => data }),
 		isDead: false,
+		getModelName: () => model,
 	};
 	let rider = mounted ? player : null,
 		model = "NGTOBuilder2_Flat",
@@ -70,7 +71,7 @@ function setup(mounted = true) {
 		displayWidth: 800,
 		displayHeight: 600,
 		displayGuiScreen(screen) {
-			if (this.currentScreen) this.currentScreen.onGuiClosed();
+			if (this.currentScreen) this.currentScreen.onGuiClosed?.();
 			this.currentScreen = screen;
 		},
 		setIngameFocus() {
@@ -93,6 +94,9 @@ function setup(mounted = true) {
 		},
 	};
 	const modules = {
+		"jp.ngt.rtm": {
+			RTMCore: { VERSION: version },
+		},
 		[compatPath]: { RTMApiCompat: compat },
 		"../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil": { NGTOBuilderUtil: util },
 		"net.minecraft.entity.player": { EntityPlayer: Player },
@@ -227,8 +231,8 @@ test("all eleven tools have real models, icons and both client/server integratio
 });
 
 test("1.7.10 opens the wheel in the world without creating a GuiScreen adapter", () => {
-	const s = setup(true);
-	assert.equal(s.open(), null);
+	const s = setup(true, "1.7.10.41 KaizPatchX/1.10.4");
+	assert.ok(s.open(), "blank screen captures mouse input");
 	assert.equal(s.selected(), 0);
 	s.held.add("RIGHT");
 	assert.equal(s.wheel.update(s.entity, true), true);
@@ -237,6 +241,7 @@ test("1.7.10 opens the wheel in the world without creating a GuiScreen adapter",
 	assert.equal(s.selected(), 1);
 	s.held.clear();
 	assert.equal(s.wheel.update(s.entity, true), true);
+	assert.equal(s.mc.currentScreen, null);
 	assert.equal(s.target(), "NGTOBuilder2_Liner");
 	assert.equal(s.server.update(s.entity, s.player), true);
 });
