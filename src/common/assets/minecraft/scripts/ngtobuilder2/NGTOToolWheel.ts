@@ -5,8 +5,8 @@ import { NGTUtilClient, MCWrapperClient } from "jp.ngt.ngtlib.util";
 import { GuiScreen } from "net.minecraft.client.gui";
 import { ICommandSender } from "net.minecraft.command";
 import { Keyboard, Mouse } from "org.lwjgl.input";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { NGTOBuilderUtil } from "../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { NGTOBuilderUtil } from "../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 import { NGTOToolGui } from "./NGTOToolGui";
 import {
 	NGTO_TOOLS,

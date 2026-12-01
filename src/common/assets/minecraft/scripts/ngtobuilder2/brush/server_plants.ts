@@ -5,15 +5,15 @@ import { ScriptExecuter } from "jp.ngt.rtm.modelpack";
 import { WeakHashMap } from "java.util";
 import { Entity } from "net.minecraft.entity";
 import { EntityPlayer } from "net.minecraft.entity.player";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 import {
 	BlockBuilder,
 	BlockSetPlacement,
-} from "../../lib_hi03toolkit_1_0/lib_BlockBuilder";
-import { ErrorLogger } from "../../lib_hi03toolkit_1_0/lib_ErrorLogger";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { UndoManager } from "../../lib_hi03toolkit_1_0/lib_UndoManager";
-import { RotatableBlockObjectMapper } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectMapper";
+} from "../../lib_ngtobuilder2/lib_BlockBuilder";
+import { ErrorLogger } from "../../lib_ngtobuilder2/lib_ErrorLogger";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { UndoManager } from "../../lib_ngtobuilder2/lib_UndoManager";
+import { RotatableBlockObjectMapper } from "../../lib_ngtobuilder2/lib_RotatableBlockObjectMapper";
 import {
 	blockSetKey,
 	createTallPlantsObject,

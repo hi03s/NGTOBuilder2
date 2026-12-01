@@ -25,7 +25,7 @@ function load(file, modules = {}) {
 	);
 	return exports;
 }
-const { BezierCurve3D } = load("lib_hi03toolkit_1_0/lib_BezierCurve3D.ts");
+const { BezierCurve3D } = load("lib_ngtobuilder2/lib_BezierCurve3D.ts");
 const { createFlatSurface, fillFlatColumns, flatPreviewTriangles } = load(
 	"ngtobuilder2/liner/flat_generator.ts",
 );

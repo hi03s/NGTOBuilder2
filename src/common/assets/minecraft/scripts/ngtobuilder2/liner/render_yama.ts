@@ -7,17 +7,17 @@ import { ModelObject, Parts, VehiclePartsRenderer } from "jp.ngt.rtm.render";
 import { ICommandSender } from "net.minecraft.command";
 import { EntityPlayer } from "net.minecraft.entity.player";
 import { Keyboard, Mouse } from "org.lwjgl.input";
-import { NGTOBuilderUtilClient } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
-import { PositionCollector } from "../../lib_hi03toolkit_1_0/lib_PositionCollector";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompatClient";
+import { NGTOBuilderUtilClient } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtilClient";
+import { PositionCollector } from "../../lib_ngtobuilder2/lib_PositionCollector";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompatClient";
 import { GL11 } from "org.lwjgl.opengl";
 import { HashMap } from "java.util";
 import { Entity } from "net.minecraft.entity";
-import { BezierCollector } from "../../lib_hi03toolkit_1_0/lib_BezierCollector";
-import { BezierCurve3D } from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
-import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
+import { BezierCollector } from "../../lib_ngtobuilder2/lib_BezierCollector";
+import { BezierCurve3D } from "../../lib_ngtobuilder2/lib_BezierCurve3D";
+import { InputManager } from "../../lib_ngtobuilder2/lib_InputManager";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 import { ReceiveData_yama } from "./server_yama";
 import {
 	generateMountainSurfaceTriangles,

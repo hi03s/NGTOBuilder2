@@ -10,20 +10,20 @@ import { Keyboard, Mouse } from "org.lwjgl.input";
 import {
 	NGTOBuilderUtilClient,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+} from "../../lib_ngtobuilder2/lib_NGTOBuilderUtilClient";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 import { GL11 } from "org.lwjgl.opengl";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 import {
 	BezierControlPoints,
 	BezierCurve3D,
-} from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
-import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
+} from "../../lib_ngtobuilder2/lib_BezierCurve3D";
+import { InputManager } from "../../lib_ngtobuilder2/lib_InputManager";
 import { ItemInstalledObject } from "jp.ngt.rtm.item";
 import { ItemStack } from "net.minecraft.item";
 import { RTMItem } from "jp.ngt.rtm";
 import { Vec3 } from "jp.ngt.ngtlib.math";
-import { PositionCollector } from "../../lib_hi03toolkit_1_0/lib_PositionCollector";
+import { PositionCollector } from "../../lib_ngtobuilder2/lib_PositionCollector";
 import { ReceiveData_measure } from "./server_measure";
 declare const renderer: VehiclePartsRenderer;
 

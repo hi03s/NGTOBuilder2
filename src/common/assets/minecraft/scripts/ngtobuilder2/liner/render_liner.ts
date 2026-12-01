@@ -10,24 +10,24 @@ import { Keyboard, Mouse } from "org.lwjgl.input";
 import {
 	NGTOBuilderUtilClient,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
-import { PositionCollector } from "../../lib_hi03toolkit_1_0/lib_PositionCollector";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+} from "../../lib_ngtobuilder2/lib_NGTOBuilderUtilClient";
+import { PositionCollector } from "../../lib_ngtobuilder2/lib_PositionCollector";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 import { GL11 } from "org.lwjgl.opengl";
 import { HashMap } from "java.util";
 import { Entity } from "net.minecraft.entity";
-import { Quaternion } from "../../lib_hi03toolkit_1_0/lib_Quaternion";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { RailMapCollector } from "../../lib_hi03toolkit_1_0/lib_RailMapCollector";
-import { BezierCollector } from "../../lib_hi03toolkit_1_0/lib_BezierCollector";
-import { RotatableBlockObject } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObject";
+import { Quaternion } from "../../lib_ngtobuilder2/lib_Quaternion";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { RailMapCollector } from "../../lib_ngtobuilder2/lib_RailMapCollector";
+import { BezierCollector } from "../../lib_ngtobuilder2/lib_BezierCollector";
+import { RotatableBlockObject } from "../../lib_ngtobuilder2/lib_RotatableBlockObject";
 import {
 	BlockDiffusionMode,
 	RotatableBlockObjectMapper,
-} from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectMapper";
-import { BezierControlPoints } from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
+} from "../../lib_ngtobuilder2/lib_RotatableBlockObjectMapper";
+import { BezierControlPoints } from "../../lib_ngtobuilder2/lib_BezierCurve3D";
 import { ReceiveData_liner } from "./server_liner";
-import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
+import { InputManager } from "../../lib_ngtobuilder2/lib_InputManager";
 declare const renderer: VehiclePartsRenderer;
 
 //##  NGTO Builder2 Prop設置  ##

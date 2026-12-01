@@ -10,25 +10,25 @@ import { Keyboard, Mouse } from "org.lwjgl.input";
 import {
 	NGTOBuilderUtilClient,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
-import { PositionCollector } from "../../lib_hi03toolkit_1_0/lib_PositionCollector";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompatClient";
+} from "../../lib_ngtobuilder2/lib_NGTOBuilderUtilClient";
+import { PositionCollector } from "../../lib_ngtobuilder2/lib_PositionCollector";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompatClient";
 import { GL11 } from "org.lwjgl.opengl";
 import { HashMap } from "java.util";
 import { Entity } from "net.minecraft.entity";
-import { Quaternion } from "../../lib_hi03toolkit_1_0/lib_Quaternion";
+import { Quaternion } from "../../lib_ngtobuilder2/lib_Quaternion";
 import { Vec3 } from "jp.ngt.ngtlib.math";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 import { BlockSet, NGTObject } from "jp.ngt.ngtlib.block";
 import { Blocks } from "net.minecraft.init";
-import { RotatableBlockObject } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObject";
+import { RotatableBlockObject } from "../../lib_ngtobuilder2/lib_RotatableBlockObject";
 import {
 	BlockDiffusionMode,
 	RotatableBlockObjectMapper,
-} from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectMapper";
-import { RotatableBlockObjectFactory } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectFactory";
-import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
+} from "../../lib_ngtobuilder2/lib_RotatableBlockObjectMapper";
+import { RotatableBlockObjectFactory } from "../../lib_ngtobuilder2/lib_RotatableBlockObjectFactory";
+import { InputManager } from "../../lib_ngtobuilder2/lib_InputManager";
 import { ReceiveData_prop } from "./server_prop";
 declare const renderer: VehiclePartsRenderer;
 

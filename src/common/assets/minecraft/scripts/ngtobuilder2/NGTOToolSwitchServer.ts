@@ -1,8 +1,8 @@
 import { EntityVehicle } from "jp.ngt.rtm.entity.vehicle";
 import { EntityPlayer } from "net.minecraft.entity.player";
 import { NGTLog } from "jp.ngt.ngtlib.io";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { NGTOBuilderUtil } from "../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { NGTOBuilderUtil } from "../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 import { toolIndex, isToolBusy, toolText } from "./NGTOTools";
 
 /** Server-side model handoff, adapted from SRBXToolSwitchServer. */

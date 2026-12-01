@@ -1,5 +1,5 @@
 import { DataMap } from "jp.ngt.rtm.modelpack.state";
-import { NGTOBuilderUtil } from "../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
+import { NGTOBuilderUtil } from "../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 
 // Adapted from SRBXTools; construct Japanese labels at runtime for AE includes.
 export function toolText(hex: string): string {

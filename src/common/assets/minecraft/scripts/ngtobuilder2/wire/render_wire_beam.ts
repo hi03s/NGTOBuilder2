@@ -7,15 +7,15 @@ import { ModelObject, Parts, VehiclePartsRenderer } from "jp.ngt.rtm.render";
 import { ICommandSender } from "net.minecraft.command";
 import { EntityPlayer } from "net.minecraft.entity.player";
 import { Keyboard, Mouse } from "org.lwjgl.input";
-import { NGTOBuilderUtilClient } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+import { NGTOBuilderUtilClient } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtilClient";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 import { GL11 } from "org.lwjgl.opengl";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { InputManager } from "../../lib_ngtobuilder2/lib_InputManager";
 import {
 	InsulatorCollector,
 	InsulatorPos,
-} from "../../lib_hi03toolkit_1_0/lib_InsulatorCollector";
+} from "../../lib_ngtobuilder2/lib_InsulatorCollector";
 import { ItemInstalledObject } from "jp.ngt.rtm.item";
 import { Item, ItemStack } from "net.minecraft.item";
 import { RTMItem } from "jp.ngt.rtm";

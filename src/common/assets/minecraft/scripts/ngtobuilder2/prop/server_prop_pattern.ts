@@ -6,19 +6,19 @@ import {
 	combineNGTOList,
 	NGTOBuilderUtil,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { BlockBuilder } from "../../lib_hi03toolkit_1_0/lib_BlockBuilder";
+} from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { BlockBuilder } from "../../lib_ngtobuilder2/lib_BlockBuilder";
 import { EntityPlayer } from "net.minecraft.entity.player";
-import { UndoManager } from "../../lib_hi03toolkit_1_0/lib_UndoManager";
-import { Quaternion } from "../../lib_hi03toolkit_1_0/lib_Quaternion";
+import { UndoManager } from "../../lib_ngtobuilder2/lib_UndoManager";
+import { Quaternion } from "../../lib_ngtobuilder2/lib_Quaternion";
 import { NGTLog } from "jp.ngt.ngtlib.io";
 import {
 	BlockDiffusionMode,
 	RotatableBlockObjectMapper,
-} from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectMapper";
-import { RotatableBlockObject } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObject";
-import { RotatableBlockObjectFactory } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectFactory";
+} from "../../lib_ngtobuilder2/lib_RotatableBlockObjectMapper";
+import { RotatableBlockObject } from "../../lib_ngtobuilder2/lib_RotatableBlockObject";
+import { RotatableBlockObjectFactory } from "../../lib_ngtobuilder2/lib_RotatableBlockObjectFactory";
 import { BlockSet, NGTObject } from "jp.ngt.ngtlib.block";
 import { Blocks } from "net.minecraft.init";
 import { Entity } from "net.minecraft.entity";

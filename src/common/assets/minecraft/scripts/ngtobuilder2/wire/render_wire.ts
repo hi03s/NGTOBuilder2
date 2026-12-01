@@ -14,19 +14,19 @@ import { Keyboard, Mouse } from "org.lwjgl.input";
 import {
 	NGTOBuilderUtilClient,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+} from "../../lib_ngtobuilder2/lib_NGTOBuilderUtilClient";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 import { GL11 } from "org.lwjgl.opengl";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { BezierCollector } from "../../lib_hi03toolkit_1_0/lib_BezierCollector";
-import { BezierCurve3D } from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
-import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
-import { InsulatorCollector } from "../../lib_hi03toolkit_1_0/lib_InsulatorCollector";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { BezierCollector } from "../../lib_ngtobuilder2/lib_BezierCollector";
+import { BezierCurve3D } from "../../lib_ngtobuilder2/lib_BezierCurve3D";
+import { InputManager } from "../../lib_ngtobuilder2/lib_InputManager";
+import { InsulatorCollector } from "../../lib_ngtobuilder2/lib_InsulatorCollector";
 import { ReceiveData_wire } from "./server_wire";
 import { ItemInstalledObject } from "jp.ngt.rtm.item";
 import { ItemStack } from "net.minecraft.item";
 import { RTMItem } from "jp.ngt.rtm";
-import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompatClient";
+import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompatClient";
 import { HashMap } from "java.util";
 import { Connection } from "jp.ngt.rtm.electric";
 declare const renderer: VehiclePartsRenderer;

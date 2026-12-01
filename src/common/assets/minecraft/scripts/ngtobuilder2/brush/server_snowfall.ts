@@ -6,10 +6,10 @@ import { WeakHashMap } from "java.util";
 import { Entity } from "net.minecraft.entity";
 import { EntityPlayer } from "net.minecraft.entity.player";
 import { World } from "net.minecraft.world";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { BlockBuilder } from "../../lib_hi03toolkit_1_0/lib_BlockBuilder";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { UndoManager } from "../../lib_hi03toolkit_1_0/lib_UndoManager";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { BlockBuilder } from "../../lib_ngtobuilder2/lib_BlockBuilder";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { UndoManager } from "../../lib_ngtobuilder2/lib_UndoManager";
 
 Version = "2.3.2";
 

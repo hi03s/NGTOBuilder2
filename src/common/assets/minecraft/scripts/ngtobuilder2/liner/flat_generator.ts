@@ -1,7 +1,7 @@
 import {
 	BezierCurve3D,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
+} from "../../lib_ngtobuilder2/lib_BezierCurve3D";
 
 export type FlatTriangle = [Pos, Pos, Pos];
 export type FlatSurface = {

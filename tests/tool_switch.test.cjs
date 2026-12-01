@@ -10,7 +10,7 @@ const ts = require(
 );
 const root = path.resolve(__dirname, "../src/common/assets/minecraft/scripts");
 const compatPath =
-	"@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+	"@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 const util = {
 	getJsonData(data, key) {
 		try {
@@ -98,7 +98,7 @@ function setup(mounted = true, version = mounted ? "1.7.10.46" : "2.4.24") {
 			RTMCore: { VERSION: version },
 		},
 		[compatPath]: { RTMApiCompat: compat },
-		"../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil": { NGTOBuilderUtil: util },
+		"../lib_ngtobuilder2/lib_NGTOBuilderUtil": { NGTOBuilderUtil: util },
 		"net.minecraft.entity.player": { EntityPlayer: Player },
 		"jp.ngt.ngtlib.io": {
 			NGTLog: {

@@ -72,7 +72,7 @@ function load(file, modules) {
 	return exports;
 }
 const { NGTOBuilderUtil: util } = load(
-	path.join(scripts, "lib_hi03toolkit_1_0/lib_NGTOBuilderUtil.ts"),
+	path.join(scripts, "lib_ngtobuilder2/lib_NGTOBuilderUtil.ts"),
 	{
 		"java.util": {
 			HashMap: JavaMap,
@@ -85,12 +85,12 @@ const { NGTOBuilderUtil: util } = load(
 		},
 		"jp.ngt.rtm.rail.util": { RailPosition: { REVISION: [[0, 0.5]] } },
 		"jp.ngt.ngtlib.math": { Vec3 },
-		"@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat":
+		"@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat":
 			{ RTMApiCompat: compat },
 	},
 );
 const { RailMapCollector } = load(
-	path.join(scripts, "lib_hi03toolkit_1_0/lib_RailMapCollector.ts"),
+	path.join(scripts, "lib_ngtobuilder2/lib_RailMapCollector.ts"),
 	{
 		"java.util": { HashMap: JavaMap },
 		"./lib_NGTOBuilderUtil": { NGTOBuilderUtil: util },
@@ -241,7 +241,7 @@ for (const [target, sectionPackage] of [
 		Basic.fixRTMRailMapVersionCurrent = 9;
 		const file = path.resolve(
 			__dirname,
-			`../src/${target}/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat.compat.ts`,
+			`../src/${target}/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat.compat.ts`,
 		);
 		const { RTMApiCompat } = load(file, {
 			"jp.ngt.rtm.rail.util": { RailMapBasic: Basic },

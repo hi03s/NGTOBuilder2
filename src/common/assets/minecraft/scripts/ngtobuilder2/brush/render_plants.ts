@@ -12,14 +12,14 @@ import { Entity } from "net.minecraft.entity";
 import { EntityPlayer } from "net.minecraft.entity.player";
 import { Keyboard, Mouse } from "org.lwjgl.input";
 import { GL11 } from "org.lwjgl.opengl";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { InputManager } from "../../lib_hi03toolkit_1_0/lib_InputManager";
-import { NGTOBuilderUtil } from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { InputManager } from "../../lib_ngtobuilder2/lib_InputManager";
+import { NGTOBuilderUtil } from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
 import {
 	NGTOBuilderUtilClient,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtilClient";
-import { Quaternion } from "../../lib_hi03toolkit_1_0/lib_Quaternion";
+} from "../../lib_ngtobuilder2/lib_NGTOBuilderUtilClient";
+import { Quaternion } from "../../lib_ngtobuilder2/lib_Quaternion";
 import { BrushPlantsRequest } from "./server_plants";
 import {
 	createTallPlantsNGTO,

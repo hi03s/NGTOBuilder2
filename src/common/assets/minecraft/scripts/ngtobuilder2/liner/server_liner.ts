@@ -5,24 +5,24 @@ import { WeakHashMap } from "java.util";
 import {
 	NGTOBuilderUtil,
 	Pos,
-} from "../../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+} from "../../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 import {
 	BlockBuilder,
 	BlockSetPlacement,
-} from "../../lib_hi03toolkit_1_0/lib_BlockBuilder";
+} from "../../lib_ngtobuilder2/lib_BlockBuilder";
 import { EntityPlayer } from "net.minecraft.entity.player";
-import { UndoManager } from "../../lib_hi03toolkit_1_0/lib_UndoManager";
+import { UndoManager } from "../../lib_ngtobuilder2/lib_UndoManager";
 import { NGTLog } from "jp.ngt.ngtlib.io";
 import {
 	BezierControlPoints,
 	BezierCurve3D,
-} from "../../lib_hi03toolkit_1_0/lib_BezierCurve3D";
-import { RotatableBlockObject } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObject";
+} from "../../lib_ngtobuilder2/lib_BezierCurve3D";
+import { RotatableBlockObject } from "../../lib_ngtobuilder2/lib_RotatableBlockObject";
 import {
 	BlockDiffusionMode,
 	RotatableBlockObjectMapper,
-} from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObjectMapper";
+} from "../../lib_ngtobuilder2/lib_RotatableBlockObjectMapper";
 import { Entity } from "net.minecraft.entity";
 
 //#################################

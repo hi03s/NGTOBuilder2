@@ -4,9 +4,9 @@ import { ArrayList } from "java.util";
 import { ZipInputStream } from "java.util.zip";
 import { Block } from "net.minecraft.block";
 import { World } from "net.minecraft.world";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
-import { RotatableBlockObject } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockObject";
-import { RotatableBlockSet } from "../../lib_hi03toolkit_1_0/lib_RotatableBlockSet";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
+import { RotatableBlockObject } from "../../lib_ngtobuilder2/lib_RotatableBlockObject";
+import { RotatableBlockSet } from "../../lib_ngtobuilder2/lib_RotatableBlockSet";
 
 export type PlantsPresetJson = {
 	id?: string;

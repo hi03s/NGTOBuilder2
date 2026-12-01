@@ -6,12 +6,12 @@ import { NGTLog } from "jp.ngt.ngtlib.io";
 import { BlockSet } from "jp.ngt.ngtlib.block";
 import { Blocks } from "net.minecraft.init";
 import { Entity } from "net.minecraft.entity";
-import { BlockBuilder } from "../lib_hi03toolkit_1_0/lib_BlockBuilder";
-import { Pos } from "../lib_hi03toolkit_1_0/lib_BezierCurve3D";
-import { NGTOBuilderUtil } from "../lib_hi03toolkit_1_0/lib_NGTOBuilderUtil";
-import { UndoManager } from "../lib_hi03toolkit_1_0/lib_UndoManager";
+import { BlockBuilder } from "../lib_ngtobuilder2/lib_BlockBuilder";
+import { Pos } from "../lib_ngtobuilder2/lib_BezierCurve3D";
+import { NGTOBuilderUtil } from "../lib_ngtobuilder2/lib_NGTOBuilderUtil";
+import { UndoManager } from "../lib_ngtobuilder2/lib_UndoManager";
 import { EntityPlayer } from "net.minecraft.entity.player";
-import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompat";
+import { RTMApiCompat } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompat";
 
 //#################################
 //##  hi03式エディターツール v1.0  ##

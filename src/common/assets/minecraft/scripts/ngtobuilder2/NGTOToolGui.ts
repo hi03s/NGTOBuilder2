@@ -6,7 +6,7 @@ import { Gui } from "net.minecraft.client.gui";
 import { ResourceLocation } from "net.minecraft.util";
 import { GL11, GL13, GL14 } from "org.lwjgl.opengl";
 import { BufferUtils } from "org.lwjgl";
-import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_hi03toolkit_1_0/lib_RTMApiCompatClient";
+import { RTMApiCompatClient } from "@target/assets/minecraft/scripts/lib_ngtobuilder2/lib_RTMApiCompatClient";
 import { NGTO_TOOLS, wheelLayout } from "./NGTOTools";
 
 // Wheel rendering and GL state isolation adapted from NGTOToolGui.
