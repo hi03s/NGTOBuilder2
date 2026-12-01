@@ -1,4 +1,5 @@
 import { NGTLog } from "jp.ngt.ngtlib.io";
+import { RTMCore } from "jp.ngt.rtm";
 import { NGTUtilClient } from "jp.ngt.ngtlib.util";
 import { Minecraft } from "net.minecraft.client";
 import { Gui } from "net.minecraft.client.gui";
@@ -299,7 +300,9 @@ function restoreGuiAttributes(
 	GL13.glActiveTexture(state.activeTexture);
 	// 1.12.2 also caches these states; restoring only the driver would leave
 	// its texture/lighting cache inconsistent with subsequent rail rendering.
-	RTMApiCompatClient.syncGuiGLState(state);
+	const version = String(RTMCore.VERSION);
+	if (version.indexOf("1.7.10") < 0 && version.indexOf("KaizPatch") < 0)
+		RTMApiCompatClient.syncGuiGLState(state);
 }
 
 function stopGuiOnGLError(stage: string): boolean {
@@ -388,17 +391,20 @@ function renderSharedGui(
 		overlay(width, height);
 		stopGuiOnGLError("wheel");
 	} finally {
-		GL11.glMatrixMode(GL11.GL_MODELVIEW);
-		GL11.glLoadMatrix(guiModelViewMatrix);
-		GL11.glMatrixMode(GL11.GL_PROJECTION);
-		GL11.glLoadMatrix(guiProjectionMatrix);
-		GL13.glActiveTexture(GL13.GL_TEXTURE0);
-		GL11.glMatrixMode(GL11.GL_TEXTURE);
-		GL11.glLoadMatrix(guiTextureMatrix);
-		stopGuiOnGLError("restore-matrices");
-		restoreGuiAttributes(attributes);
-		GL13.glActiveTexture(previousActiveTexture);
-		GL11.glMatrixMode(previousMatrixMode);
+		try {
+			GL11.glMatrixMode(GL11.GL_MODELVIEW);
+			GL11.glLoadMatrix(guiModelViewMatrix);
+			GL11.glMatrixMode(GL11.GL_PROJECTION);
+			GL11.glLoadMatrix(guiProjectionMatrix);
+			GL13.glActiveTexture(GL13.GL_TEXTURE0);
+			GL11.glMatrixMode(GL11.GL_TEXTURE);
+			GL11.glLoadMatrix(guiTextureMatrix);
+			stopGuiOnGLError("restore-matrices");
+			restoreGuiAttributes(attributes);
+		} finally {
+			GL13.glActiveTexture(previousActiveTexture);
+			GL11.glMatrixMode(previousMatrixMode);
+		}
 		stopGuiOnGLError("restore-attributes");
 		if (!guiRestoreDiagnosticReported) {
 			guiRestoreDiagnosticReported = true;
