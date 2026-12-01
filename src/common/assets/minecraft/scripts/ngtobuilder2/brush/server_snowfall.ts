@@ -1,3 +1,4 @@
+import { NGTOToolSwitchServer } from "../NGTOToolSwitchServer";
 import { BlockSet } from "jp.ngt.ngtlib.block";
 import { EntityVehicle } from "jp.ngt.rtm.entity.vehicle";
 import { ScriptExecuter } from "jp.ngt.rtm.modelpack";
@@ -76,7 +77,7 @@ function init(entity: EntityVehicle, scriptExecuter: ScriptExecuter): void {
 		builder.clear(entity);
 	}
 	if (!biomeUndoMap.get(entity)) biomeUndoMap.put(entity, []);
-	dataMap.setInt("lastSnowfallRequestId", -1, 0);
+	dataMap.setInt("lastSnowfallRequestId", -1, 1);
 	dataMap.setBoolean("isBuilding", false, 1);
 }
 
@@ -537,7 +538,7 @@ function processRequest(entity: EntityVehicle): void {
 	);
 	if (!request || request.id === dataMap.getInt("lastSnowfallRequestId"))
 		return;
-	dataMap.setInt("lastSnowfallRequestId", request.id, 0);
+	dataMap.setInt("lastSnowfallRequestId", request.id, 1);
 	request.radius = Math.max(1, Math.min(64, Math.floor(request.radius)));
 	request.density = Math.max(0, Math.min(100, Math.floor(request.density)));
 	request.maxThickness = Math.max(
@@ -628,7 +629,15 @@ biomeUndoMap = new WeakHashMap();
 function onUpdate(entity: EntityVehicle, scriptExecuter: ScriptExecuter): void {
 	entity.rotationYaw = 0;
 	const dataMap = entity.getResourceState().getDataMap();
-	const hostPlayer = hostPlayerList.get(entity);
+	let hostPlayer = hostPlayerList.get(entity);
+	const restoredHost = NGTOToolSwitchServer.restoreHost(entity);
+	if (restoredHost) {
+		hostPlayer = restoredHost;
+		hostPlayerList.put(entity, restoredHost);
+		dataMap.setBoolean("isInitializedServer", false, 1);
+		init(entity, scriptExecuter);
+		dataMap.setBoolean("canUndo", UndoManager.canUndo(entity), 1);
+	}
 	const rider = RTMApiCompat.getRider(entity) as unknown as EntityPlayer;
 	const ridingEntity = RTMApiCompat.getRidingEntity(entity);
 	if (dataMap.getString("VERSIONS") === "")
@@ -657,6 +666,7 @@ function onUpdate(entity: EntityVehicle, scriptExecuter: ScriptExecuter): void {
 	} else {
 		if (dataMap.getBoolean("isInitializedServer"))
 			dataMap.setBoolean("isInitializedServer", false, 1);
+		if (NGTOToolSwitchServer.update(entity, hostPlayer)) return;
 		onUpdate2(entity, scriptExecuter);
 	}
 }

@@ -1,3 +1,4 @@
+import { NGTOToolWheel } from "../NGTOToolWheel";
 import { NGTLog } from "jp.ngt.ngtlib.io";
 import { MCWrapperClient, NGTUtilClient } from "jp.ngt.ngtlib.util";
 import { EntityVehicle } from "jp.ngt.rtm.entity.vehicle";
@@ -729,6 +730,7 @@ function render(
 	const isVersionChecked = dataMap.getBoolean("isVersionChecked");
 	RTMApiCompat.doFollowing(entity, hostPlayer);
 	if (hostPlayer === player) {
+		if (NGTOToolWheel.update(entity, renderer.currentMatId === 0 && pass === 0)) return;
 		if (isLeftClick !== prevIsLeftClick)
 			dataMap.setBoolean("prevIsLeftClick", isLeftClick, 0);
 		if (isRightClick !== prevIsRightClick)

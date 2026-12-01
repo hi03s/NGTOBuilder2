@@ -1,3 +1,4 @@
+import { ModelPackManager } from "jp.ngt.rtm.modelpack";
 import {
 	BlockSet,
 	BlockUtil,
@@ -54,6 +55,27 @@ type ResourceStateTileEntity = TileEntity & {
 };
 
 export class RTMApiCompat {
+	static usesMountedToolHost(): boolean {
+		return false;
+	}
+	static getToolModel(entity: unknown): string {
+		return (entity as jp.ngt.rtm.entity.vehicle.EntityVehicle)
+			.getResourceState()
+			.getResourceName();
+	}
+	static switchToolModel(entity: unknown, model: string): boolean {
+		const vehicle = entity as jp.ngt.rtm.entity.vehicle.EntityVehicle;
+		const state = vehicle.getResourceState();
+		const set = ModelPackManager.INSTANCE.getResourceSet(
+			state.type,
+			model,
+		) as jp.ngt.rtm.modelpack.modelset.ModelSetVehicle;
+		if (!set || set.isDummy()) return false;
+		state.setResourceName(model);
+		vehicle.updateResourceState();
+		return true;
+	}
+
 	static isSectionRailCore(core: TileEntityLargeRailCore): boolean {
 		return false;
 	}

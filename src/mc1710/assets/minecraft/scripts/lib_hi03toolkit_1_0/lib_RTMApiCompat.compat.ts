@@ -1,3 +1,4 @@
+import { NGTOServerModelLookup } from "@common/assets/minecraft/scripts/ngtobuilder2/NGTOServerModelLookup";
 import { BlockSet, NGTObject } from "jp.ngt.ngtlib.block";
 import { NGTLog } from "jp.ngt.ngtlib.io";
 import { ItemMiniature } from "jp.ngt.mcte.item";
@@ -34,6 +35,29 @@ declare const Packages: {
 export type Pos = [x: number, y: number, z: number];
 
 export class RTMApiCompat {
+	static usesMountedToolHost(): boolean {
+		return true;
+	}
+	static getToolModel(entity: unknown): string {
+		return (
+			entity as jp.ngt.rtm.entity.vehicle.EntityVehicle
+		).getModelName();
+	}
+	static switchToolModel(entity: unknown, model: string): boolean {
+		const vehicle = entity as jp.ngt.rtm.entity.vehicle.EntityVehicle;
+		if (
+			!NGTOServerModelLookup.hasModel(
+				vehicle,
+				vehicle.getModelType(),
+				model,
+			)
+		)
+			return false;
+		vehicle.setModelName(model);
+		vehicle.getModelSet();
+		return true;
+	}
+
 	static isSectionRailCore(core: unknown): boolean {
 		return false;
 	}

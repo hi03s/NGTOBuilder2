@@ -1,3 +1,5 @@
+import { NGTOToolGuiGLState } from "@common/assets/minecraft/scripts/ngtobuilder2/NGTOToolGuiGLState";
+import { NGTUtilClient } from "jp.ngt.ngtlib.util";
 import { HashMap } from "java.util";
 import { NGTObject } from "jp.ngt.ngtlib.block";
 import { GuiItemMiniature } from "jp.ngt.mcte.gui";
@@ -37,6 +39,23 @@ type ModelConfigWithName = {
 };
 
 export class RTMApiCompatClient {
+	static drawGuiTextWithShadow(
+		text: string,
+		x: number,
+		y: number,
+		color: number,
+	): void {
+		NGTUtilClient.getMinecraft().fontRenderer.drawStringWithShadow(
+			text,
+			x,
+			y,
+			color,
+		);
+	}
+	static syncGuiGLState(state: NGTOToolGuiGLState): void {
+		// Minecraft 1.7.10 has no GlStateManager cache to synchronize.
+	}
+
 	static ngtoWorld = new HashMap<NGTObject, NGTWorld>();
 
 	static getLookingPos(partialTicks: number): LookingPos | null {

@@ -15,6 +15,9 @@ import { World } from "net.minecraft.world";
 export type Pos = [x: number, y: number, z: number];
 
 export class RTMApiCompat {
+	static usesMountedToolHost(): boolean;
+	static getToolModel(entity: EntityVehicle): string;
+	static switchToolModel(entity: EntityVehicle, model: string): boolean;
 	static isSectionRailCore(core: TileEntityLargeRailCore): boolean;
 	static getSectionRailPositions(
 		core: TileEntityLargeRailCore,

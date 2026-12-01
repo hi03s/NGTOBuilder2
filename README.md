@@ -37,6 +37,10 @@ The author is not responsible for any damage or loss caused by using this pack.
 
 ## ツール内容 / Tools
 
+ツール使用中に **TABを長押し**すると、11種類のツールを選ぶ円形メニューが開きます。
+マウスまたは左右キーで選択し、TABを離すか左クリックで確定、Escで取り消します。
+生成・Undo・要求の処理中は切り替えできません。
+
 ### ● 地面設置
 
 線路/座標を指定して広い地面を生成します<br>
@@ -135,6 +139,14 @@ pnpm gen
 pnpm build
 node --test tests/*.test.cjs
 pnpm zip
+```
+
+Java 8のNashornでもツール切り替えのGUIコールバックを検証できます（`pnpm build`後）。
+
+```sh
+node -e "require('fs').mkdirSync('artifacts/tool-wheel-tests',{recursive:true})"
+javac -d artifacts/tool-wheel-tests tests/NGTOToolWheelScreenFixture.java
+jjs -cp artifacts/tool-wheel-tests -scripting tests/tool_wheel_nashorn.js
 ```
 
 ## License

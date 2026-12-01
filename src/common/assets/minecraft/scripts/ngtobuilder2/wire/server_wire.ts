@@ -1,3 +1,4 @@
+import { NGTOToolSwitchServer } from "../NGTOToolSwitchServer";
 import { RTMBlock, RTMItem } from "jp.ngt.rtm";
 import { EntityVehicle } from "jp.ngt.rtm.entity.vehicle";
 import { ScriptExecuter } from "jp.ngt.rtm.modelpack";
@@ -190,7 +191,15 @@ builderHashMap = new WeakHashMap();
 function onUpdate(entity: EntityVehicle, scriptExecuter: ScriptExecuter): void {
 	entity.rotationYaw = 0;
 	const dataMap = entity.getResourceState().getDataMap();
-	const hostPlayer = hostPlayerList.get(entity);
+	let hostPlayer = hostPlayerList.get(entity);
+	const restoredHost = NGTOToolSwitchServer.restoreHost(entity);
+	if (restoredHost) {
+		hostPlayer = restoredHost;
+		hostPlayerList.put(entity, restoredHost);
+		dataMap.setBoolean("isInitializedServer", false, 1);
+		init(entity, scriptExecuter);
+		dataMap.setBoolean("canUndo", UndoManager.canUndo(entity), 1);
+	}
 	const rider = RTMApiCompat.getRider(entity) as unknown as EntityPlayer;
 	const ridingEntity = RTMApiCompat.getRidingEntity(entity);
 	if (dataMap.getString("VERSIONS") === "")
@@ -219,6 +228,7 @@ function onUpdate(entity: EntityVehicle, scriptExecuter: ScriptExecuter): void {
 		const isInitializedServer = dataMap.getBoolean("isInitializedServer");
 		if (isInitializedServer)
 			dataMap.setBoolean("isInitializedServer", false, 1);
+		if (NGTOToolSwitchServer.update(entity, hostPlayer)) return;
 		onUpdate2(entity, scriptExecuter);
 	}
 }

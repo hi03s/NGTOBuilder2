@@ -1,3 +1,4 @@
+import { NGTOToolGuiGLState } from "../ngtobuilder2/NGTOToolGuiGLState";
 import { NGTObject } from "jp.ngt.ngtlib.block";
 import { DisplayList } from "jp.ngt.ngtlib.renderer";
 import { ModelSetBase } from "jp.ngt.rtm.modelpack.modelset";
@@ -6,6 +7,8 @@ import { ModelObject, PartsRenderer } from "jp.ngt.rtm.render";
 import { ResourceLocation } from "net.minecraft.util";
 
 export class RTMApiCompatClient {
+	static drawGuiTextWithShadow(text: string, x: number, y: number, color: number): void;
+	static syncGuiGLState(state: NGTOToolGuiGLState): void;
 	static getLookingPos(partialTicks: number): {
 		posX: number;
 		posY: number;

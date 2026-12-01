@@ -1,3 +1,4 @@
+import { NGTOToolWheel } from "../NGTOToolWheel";
 import { NGTObject } from "jp.ngt.ngtlib.block";
 import { NGTLog } from "jp.ngt.ngtlib.io";
 import { MCWrapperClient, NGTUtilClient } from "jp.ngt.ngtlib.util";
@@ -527,6 +528,7 @@ function render(
 		body.render(renderer);
 		return;
 	}
+	if (NGTOToolWheel.update(entity, renderer.currentMatId === 0 && pass === 0)) return;
 	RTMApiCompat.doFollowing(entity, host);
 	const right = Mouse.isButtonDown(1);
 	const left = Mouse.isButtonDown(0);
